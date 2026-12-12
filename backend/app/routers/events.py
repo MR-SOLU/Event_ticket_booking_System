@@ -150,9 +150,9 @@ def list_event_bookings(
     if not event:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Event not found")
 
-    bookings = (
-        db.query(Booking)
-        .options(joinedload(Booking.user))
+    rows = (
+        db.query(Booking, User)
+        .outerjoin(User, Booking.user_id == User.id)
         .filter(Booking.event_id == event_id)
         .order_by(Booking.booked_at.desc())
         .all()
@@ -160,12 +160,12 @@ def list_event_bookings(
     return [
         AdminEventBookingResponse(
             id=b.id,
-            user_name=b.user.name if b.user else f"User #{b.user_id}",
-            user_email=b.user.email if b.user else "N/A",
+            user_name=u.name if u else f"User #{b.user_id}",
+            user_email=u.email if u else "N/A",
             tickets=b.tickets,
             total_price=b.total_price,
             booked_at=b.booked_at,
             status=b.status,
         )
-        for b in bookings
+        for b, u in rows
     ]
