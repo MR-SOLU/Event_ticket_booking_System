@@ -2,6 +2,13 @@ import { useState } from 'react';
 import { X } from 'lucide-react';
 import api from '../api/client';
 
+function toLocalDateTimeInput(isoString) {
+  if (!isoString) return '';
+  const date = new Date(isoString);
+  const offsetMs = date.getTimezoneOffset() * 60000;
+  return new Date(date.getTime() - offsetMs).toISOString().slice(0, 16);
+}
+
 export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
   const isEdit = Boolean(existingEvent);
   const [form, setForm] = useState({
@@ -9,9 +16,7 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
     name: existingEvent?.name || '',
     venue: existingEvent?.venue || '',
     category: existingEvent?.category || 'conference',
-    date_time: existingEvent?.date_time
-      ? new Date(existingEvent.date_time).toISOString().slice(0, 16)
-      : '',
+    date_time: toLocalDateTimeInput(existingEvent?.date_time),
     ticket_price: existingEvent?.ticket_price ?? '',
     seats_available: existingEvent?.seats_available ?? '',
   });
@@ -24,7 +29,10 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
     setLoading(true);
     try {
       const payload = {
-        ...form,
+        event_code: form.event_code.trim(),
+        name: form.name.trim(),
+        venue: form.venue.trim(),
+        category: form.category,
         date_time: new Date(form.date_time).toISOString(),
         ticket_price: Number(form.ticket_price),
         seats_available: Number(form.seats_available),
@@ -37,7 +45,8 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
       onSuccess();
       onClose();
     } catch (err) {
-      setError(err.response?.data?.detail || 'Failed to save event');
+      const detail = err.response?.data?.detail;
+      setError(typeof detail === 'string' ? detail : 'Failed to save event. Check all fields.');
     } finally {
       setLoading(false);
     }
