@@ -25,3 +25,19 @@ class BookingResponse(BaseModel):
         if dt.tzinfo is None:
             dt = dt.replace(tzinfo=timezone.utc)
         return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+
+
+class AdminEventBookingResponse(BaseModel):
+    id: int
+    user_name: str
+    user_email: str
+    tickets: int
+    total_price: float
+    booked_at: datetime
+    status: str
+
+    @field_serializer("booked_at")
+    def serialize_booked_at(self, dt: datetime) -> str:
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")

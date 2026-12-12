@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Ticket, Calendar, LogOut, ShieldCheck } from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
@@ -12,49 +12,58 @@ export default function Navbar() {
     navigate('/login');
   };
 
-  const navClass = (path) =>
-    `flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition ${
+  const linkStyle = (path) =>
+    `px-3.5 py-1.5 rounded-md text-sm font-semibold transition ${
       location.pathname === path
-        ? 'bg-indigo-600 text-white'
-        : 'text-slate-600 hover:bg-slate-100'
+        ? 'bg-zinc-900 text-white'
+        : 'text-zinc-600 hover:text-zinc-950 hover:bg-zinc-100'
     }`;
 
   return (
-    <nav className="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <header className="bg-white/95 backdrop-blur-xs border-b border-zinc-200 sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <Link to="/" className="flex items-center gap-2 text-indigo-600 font-bold text-xl">
-          <Ticket className="w-6 h-6" />
-          <span>EventPass</span>
+        <Link to="/" className="flex items-center gap-2.5 group">
+          <span className="w-7 h-7 rounded-md bg-rose-600 text-white font-extrabold text-sm flex items-center justify-center tracking-tighter">
+            EP
+          </span>
+          <span className="font-extrabold text-lg tracking-tight text-zinc-950">
+            EventPass
+          </span>
         </Link>
 
         {user && (
-          <div className="flex items-center gap-3">
-            <Link to="/" className={navClass('/')}>
-              <Calendar className="w-4 h-4" />
-              Events
-            </Link>
-            <Link to="/my-bookings" className={navClass('/my-bookings')}>
-              <Ticket className="w-4 h-4" />
-              My Bookings
-            </Link>
-            <div className="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-200 text-sm text-slate-600">
-              <span>{user.name}</span>
+          <div className="flex items-center gap-2 sm:gap-4">
+            <nav className="flex items-center gap-1">
+              <Link to="/" className={linkStyle('/')}>
+                Explore
+              </Link>
+              <Link to="/my-bookings" className={linkStyle('/my-bookings')}>
+                My Tickets
+              </Link>
+            </nav>
+
+            <div className="h-5 w-px bg-zinc-200 hidden sm:block" />
+
+            <div className="hidden sm:flex items-center gap-2 text-sm">
+              <span className="font-medium text-zinc-700">{user.name}</span>
               {isAdmin && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
-                  <ShieldCheck className="w-3 h-3" /> Admin
+                <span className="px-2 py-0.5 text-[11px] font-mono font-semibold uppercase tracking-wide bg-zinc-900 text-amber-300 rounded">
+                  Organizer
                 </span>
               )}
             </div>
+
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+              title="Sign out"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-sm font-medium text-zinc-600 hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
-              Logout
+              <span className="hidden md:inline">Sign out</span>
             </button>
           </div>
         )}
       </div>
-    </nav>
+    </header>
   );
 }

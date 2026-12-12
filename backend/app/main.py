@@ -1,43 +1,40 @@
-import os
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-
 from app.database import Base, engine, SessionLocal
-from app.models import user, event, booking
 from app.models.user import User
 from app.dependencies.security import hash_password
 from app.routers import auth, events, bookings
+from seed import seed_sample_events
 
-Base.metadata.create_all(bind=engine)
 
-
-def seed_admin_user() -> None:
+def seed_admin():
     db = SessionLocal()
     try:
-        admin_email = os.getenv("ADMIN_EMAIL", "admin@eventhub.com")
-        admin_password = os.getenv("ADMIN_PASSWORD", "Admin@123")
-        existing_admin = db.query(User).filter(User.email == admin_email).first()
-        if not existing_admin:
-            admin_user = User(
-                name="System Admin",
-                email=admin_email,
-                hashed_password=hash_password(admin_password),
-                role="admin",
+        admin = db.query(User).filter(User.email == "admin@eventhub.com").first()
+        if not admin:
+            db.add(
+                User(
+                    name="System Admin",
+                    email="admin@eventhub.com",
+                    hashed_password=hash_password("Admin@123"),
+                    role="admin",
+                )
             )
-            db.add(admin_user)
             db.commit()
+        seed_sample_events(db)
     finally:
         db.close()
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    seed_admin_user()
+async def lifespan(app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    seed_admin()
     yield
 
 
-app = FastAPI(title="Event Ticket Booking System API", lifespan=lifespan)
+app = FastAPI(title="Event Ticket Booking System", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

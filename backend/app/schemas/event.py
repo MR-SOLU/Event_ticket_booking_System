@@ -11,6 +11,7 @@ class EventCreate(BaseModel):
     date_time: datetime
     ticket_price: float = Field(..., ge=0)
     seats_available: int = Field(..., ge=0)
+    image_url: Optional[str] = None
 
 
 class EventUpdate(BaseModel):
@@ -21,6 +22,7 @@ class EventUpdate(BaseModel):
     date_time: Optional[datetime] = None
     ticket_price: Optional[float] = Field(None, ge=0)
     seats_available: Optional[int] = Field(None, ge=0)
+    image_url: Optional[str] = None
 
 
 class AddSeatsRequest(BaseModel):
@@ -36,6 +38,7 @@ class EventResponse(BaseModel):
     date_time: datetime
     ticket_price: float
     seats_available: int
+    image_url: Optional[str] = None
 
     model_config = {"from_attributes": True}
 

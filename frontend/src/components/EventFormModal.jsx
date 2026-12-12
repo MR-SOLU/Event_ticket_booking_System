@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { X, Sparkles } from 'lucide-react';
+import { X, Image as ImageIcon } from 'lucide-react';
 import api from '../api/client';
+import { getEventBanner } from '../utils/eventMedia';
 
 const PRESET_CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'workshop', 'hackathon'];
 
@@ -26,18 +27,21 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
     date_time: toLocalDateTimeInput(existingEvent?.date_time),
     ticket_price: existingEvent?.ticket_price ?? '',
     seats_available: existingEvent?.seats_available ?? '',
+    image_url: existingEvent?.image_url || '',
   });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const activeCategory =
+    selectedCategory === 'other' ? customCategory.trim().toLowerCase() : selectedCategory;
+
+  const previewUrl = getEventBanner({ image_url: form.image_url, category: activeCategory });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    const finalCategory =
-      selectedCategory === 'other' ? customCategory.trim().toLowerCase() : selectedCategory;
-
-    if (!finalCategory) {
+    if (!activeCategory) {
       setError('Please enter a custom category name.');
       return;
     }
@@ -48,10 +52,11 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
         event_code: form.event_code.trim(),
         name: form.name.trim(),
         venue: form.venue.trim(),
-        category: finalCategory,
+        category: activeCategory,
         date_time: new Date(form.date_time).toISOString(),
         ticket_price: Number(form.ticket_price),
         seats_available: Number(form.seats_available),
+        image_url: form.image_url.trim() || null,
       };
       if (isEdit) {
         await api.put(`/events/${existingEvent.id}`, payload);
@@ -69,47 +74,54 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
-        <div className="flex items-center justify-between mb-5">
-          <div className="flex items-center gap-2">
-            <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600">
-              <Sparkles className="w-5 h-5" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900">
-              {isEdit ? 'Edit Event Details' : 'Create New Event'}
-            </h3>
-          </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 cursor-pointer">
+    <div className="fixed inset-0 bg-zinc-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+      <div className="bg-white rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl border border-zinc-200">
+        <div className="flex items-center justify-between pb-4 border-b border-zinc-200 mb-4">
+          <h3 className="text-lg font-extrabold text-zinc-950">
+            {isEdit ? 'Edit Event' : 'Create New Event'}
+          </h3>
+          <button onClick={onClose} className="text-zinc-400 hover:text-zinc-700 cursor-pointer">
             <X className="w-5 h-5" />
           </button>
         </div>
 
+        {/* Live Cover Preview */}
+        <div className="relative h-28 rounded-xl overflow-hidden bg-zinc-900 mb-4 border border-zinc-200">
+          <img src={previewUrl} alt="Event preview" className="w-full h-full object-cover opacity-85" />
+          <span className="absolute bottom-2 left-2.5 px-2 py-0.5 rounded bg-zinc-950/75 text-white text-[10px] font-mono uppercase">
+            Cover Preview ({form.image_url ? 'Custom URL' : 'Auto Category Banner'})
+          </span>
+        </div>
+
         {error && (
-          <div className="mb-4 p-3 rounded-lg bg-rose-50 text-rose-700 text-sm border border-rose-200">
+          <div className="mb-4 p-3 rounded-lg bg-rose-50 text-rose-700 text-sm border border-rose-200 font-medium">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Event Code</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                Event Code
+              </label>
               <input
                 type="text"
                 required
                 placeholder="EVT-2026"
                 value={form.event_code}
                 onChange={(e) => setForm({ ...form, event_code: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Category</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                Category
+              </label>
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm bg-white"
               >
                 <option value="concert">Concert</option>
                 <option value="conference">Conference</option>
@@ -124,58 +136,82 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
 
           {selectedCategory === 'other' && (
             <div>
-              <label className="block text-xs font-semibold text-indigo-700 mb-1">
+              <label className="block text-xs font-bold uppercase tracking-wider text-rose-600 mb-1">
                 Custom Category Name
               </label>
               <input
                 type="text"
                 required
-                placeholder="e.g., Standup Comedy, Food Festival, Expo"
+                placeholder="e.g., Standup Comedy, Food Festival"
                 value={customCategory}
                 onChange={(e) => setCustomCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-indigo-300 bg-indigo-50/40 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 border border-rose-300 bg-rose-50/30 rounded-lg text-sm"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Event Name</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+              Event Name
+            </label>
             <input
               type="text"
               required
               placeholder="Bengaluru Tech Summit"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Venue</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+              Venue
+            </label>
             <input
               type="text"
               required
               placeholder="BIEC, Bengaluru"
               value={form.venue}
               onChange={(e) => setForm({ ...form, venue: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Date & Time</label>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+              Banner Image URL <span className="text-zinc-400 font-normal">(Optional)</span>
+            </label>
+            <div className="relative">
+              <ImageIcon className="w-4 h-4 text-zinc-400 absolute left-3 top-2.5" />
+              <input
+                type="url"
+                placeholder="https://images.unsplash.com/..."
+                value={form.image_url}
+                onChange={(e) => setForm({ ...form, image_url: e.target.value })}
+                className="w-full pl-9 pr-3 py-2 border border-zinc-300 rounded-lg text-sm"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+              Date & Time
+            </label>
             <input
               type="datetime-local"
               required
               value={form.date_time}
               onChange={(e) => setForm({ ...form, date_time: e.target.value })}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Ticket Price (₹)</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                Ticket Price (₹)
+              </label>
               <input
                 type="number"
                 min="0"
@@ -183,18 +219,20 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
                 required
                 value={form.ticket_price}
                 onChange={(e) => setForm({ ...form, ticket_price: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Seats Available</label>
+              <label className="block text-xs font-bold uppercase tracking-wider text-zinc-700 mb-1">
+                Seats Available
+              </label>
               <input
                 type="number"
                 min="0"
                 required
                 value={form.seats_available}
                 onChange={(e) => setForm({ ...form, seats_available: e.target.value })}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 outline-none"
+                className="w-full px-3 py-2 border border-zinc-300 rounded-lg text-sm"
               />
             </div>
           </div>
@@ -203,14 +241,14 @@ export default function EventFormModal({ existingEvent, onClose, onSuccess }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 py-2.5 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+              className="flex-1 py-2.5 border border-zinc-300 rounded-lg text-sm font-semibold text-zinc-700 hover:bg-zinc-100 cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="flex-1 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-semibold hover:bg-indigo-700 disabled:opacity-50 shadow-sm cursor-pointer"
+              className="flex-1 py-2.5 bg-rose-600 text-white rounded-lg text-sm font-bold hover:bg-rose-700 disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Saving...' : isEdit ? 'Update Event' : 'Create Event'}
             </button>
