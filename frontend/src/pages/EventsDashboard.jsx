@@ -13,6 +13,7 @@ import {
 import api from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { getEventBanner } from '../utils/eventMedia';
+import { formatDateOnly, formatTimeOnly } from '../utils/formatDate';
 import BookingModal from '../components/BookingModal';
 import EventFormModal from '../components/EventFormModal';
 import EventDetailsModal from '../components/EventDetailsModal';
@@ -389,8 +390,7 @@ export default function EventsDashboard() {
                       <p className="flex items-center gap-2">
                         <Calendar className="w-4 h-4 text-zinc-400 shrink-0" />
                         <span>
-                          {eventDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} •{' '}
-                          {eventDate.toLocaleDateString()}
+                          {formatDateOnly(event.date_time)} • {formatTimeOnly(event.date_time)}
                         </span>
                       </p>
                       <p className="flex items-center gap-2">

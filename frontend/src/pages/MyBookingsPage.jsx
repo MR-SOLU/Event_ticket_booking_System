@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Calendar, MapPin, XCircle, QrCode } from 'lucide-react';
 import api from '../api/client';
+import { formatDateTime } from '../utils/formatDate';
 import TicketPassModal from '../components/TicketPassModal';
 
 export default function MyBookingsPage() {
@@ -74,7 +75,7 @@ export default function MyBookingsPage() {
                       {booking.status}
                     </span>
                     <span className="text-xs font-mono text-zinc-400">
-                      Booked {new Date(booking.booked_at).toLocaleString()}
+                      Booked {formatDateTime(booking.booked_at)}
                     </span>
                   </div>
 
@@ -90,7 +91,7 @@ export default function MyBookingsPage() {
                       </span>
                       <span className="flex items-center gap-1.5">
                         <Calendar className="w-4 h-4 text-zinc-400" />
-                        {new Date(booking.event.date_time).toLocaleString()}
+                        {formatDateTime(booking.event.date_time)}
                       </span>
                     </div>
                   )}

@@ -1,4 +1,5 @@
 import { X, Printer, MapPin, Calendar, User, CheckCircle2 } from 'lucide-react';
+import { formatDateTime } from '../utils/formatDate';
 import { useAuth } from '../context/AuthContext';
 
 export default function TicketPassModal({ booking, onClose }) {
@@ -52,7 +53,7 @@ export default function TicketPassModal({ booking, onClose }) {
                 </p>
                 <p className="flex items-center gap-2">
                   <Calendar className="w-4 h-4 text-zinc-400 shrink-0" />
-                  <span>{eventDate.toLocaleString()}</span>
+                  <span>{formatDateTime(booking.event.date_time)}</span>
                 </p>
               </>
             )}

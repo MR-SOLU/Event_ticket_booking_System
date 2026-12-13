@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, MapPin, Calendar, Users, Share2, Check } from 'lucide-react';
+import { formatDateTime } from '../utils/formatDate';
 import { getEventBanner } from '../utils/eventMedia';
 
 export default function EventDetailsModal({ event, onClose, onBook }) {
@@ -59,7 +60,7 @@ export default function EventDetailsModal({ event, onClose, onBook }) {
             </p>
             <p className="flex items-center gap-2.5">
               <Calendar className="w-4 h-4 text-rose-600 shrink-0" />
-              <span>{eventDate.toLocaleString()}</span>
+              <span>{formatDateTime(event.date_time)}</span>
             </p>
             <p className="flex items-center gap-2.5">
               <Users className="w-4 h-4 text-rose-600 shrink-0" />

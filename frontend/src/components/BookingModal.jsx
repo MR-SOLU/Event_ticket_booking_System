@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X, Minus, Plus, CheckCircle2, Ticket } from 'lucide-react';
 import api from '../api/client';
+import { formatDateTime } from '../utils/formatDate';
 import { getEventBanner } from '../utils/eventMedia';
 
 export default function BookingModal({ event, onClose, onSuccess, onViewTicket }) {
@@ -103,7 +104,7 @@ export default function BookingModal({ event, onClose, onSuccess, onViewTicket }
           <span className="text-xs font-mono font-semibold text-rose-600">{event.event_code}</span>
           <h3 className="text-lg font-extrabold text-zinc-950 mt-0.5">{event.name}</h3>
           <p className="text-xs text-zinc-500 mt-1 mb-5">
-            {event.venue} • {new Date(event.date_time).toLocaleString()}
+            {event.venue} • {formatDateTime(event.date_time)}
           </p>
 
           {error && (
