@@ -162,3 +162,21 @@ For Organizers (Admin):
 
 &#x20;   └── TEST\_REPORT.md
 
+
+
+\## My AI Usage
+
+
+
+\- AI Tools Used: Google Gemini
+
+\- How I Used AI:
+
+&#x20; - Architecture \& Boilerplate: Used Gemini to structure the layered FastAPI backend (`models`, `schemas`, `repositories`, `services`, `dependencies`, and `routers`) and React + Tailwind CSS frontend components.
+
+&#x20; - Test-Driven Development (TDD): Used Gemini to design `pytest` test cases covering authentication, RBAC guards, multi-parameter event search, atomic seat booking, and booking cancellation rollbacks before implementing the endpoints.
+
+&#x20; - Debugging \& UI Refinement: Used Gemini to troubleshoot SQLAlchemy relationship joins in the admin attendee manifest endpoint, standardize UTC ISO-8601 datetime handling, implement `DD MMM YYYY` date formatting, and refine the responsive box-office UI.
+
+\- Reflection on Workflow Impact: Using Gemini accelerated boilerplate setup and helped enforce clean separation of concerns between routes, services, and database models. Writing `pytest` cases first gave immediate feedback while building endpoints and prevented regressions during UI and schema updates.
+
